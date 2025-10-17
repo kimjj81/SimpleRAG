@@ -35,14 +35,17 @@ def chunk_document(document):
     return text_splitter.split_documents(document)
 
 def get_opensearch_vector_store():
-    opensearch_url = "https://admin:{}@opensearch:9200".format(os.environ.get("OPENSEARCH_INITIAL_ADMIN_PASSWORD"))
+    password = os.environ.get("OPENSEARCH_INITIAL_ADMIN_PASSWORD")
+    if not password:
+        raise ValueError("OPENSEARCH_INITIAL_ADMIN_PASSWORD environment variable not set.")
+    opensearch_url = "https://admin:{}@opensearch:9200".format(password)
     embeddings = OpenAIEmbeddings()
     return OpenSearchVectorSearch(
         opensearch_url=opensearch_url,
         index_name="rag-index",
         embedding_function=embeddings,
         engine="lucene",  # Changed from deprecated nmslib to lucene
-        http_auth=("admin", os.environ.get("OPENSEARCH_INITIAL_ADMIN_PASSWORD")),
+        http_auth=("admin", password),
         use_ssl=True,
         verify_certs=False,
         ssl_assert_hostname=False,
