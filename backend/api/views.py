@@ -71,7 +71,7 @@ class ChatMessageListCreateView(generics.ListCreateAPIView):
         qa = ConversationalRetrievalChain.from_llm(llm, retriever=retriever)
         
         chat_history = []
-        for message in session.messages.all():
+        for message in session.messages.order_by('created_at'):
             if message.role == 'user':
                 chat_history.append((message.content, ''))
             else:
